@@ -1,12 +1,14 @@
-// La app usa el proxy de Vite: las peticiones a /api se redirigen a tu API en
-// https://localhost:50627 (configurado en vite.config.js). Cambia ese puerto
-// si tu API corre en otro distinto.
-
-const API_BASE = '/api'
+// URL del backend desplegado en Render
+const API_BASE = 'https://latiendapiv2backend.onrender.com/api'
 
 async function request(path, { method = 'GET', body, token } = {}) {
-  const headers = { 'Content-Type': 'application/json' }
-  if (token) headers['Authorization'] = `Bearer ${token}`
+  const headers = {
+    'Content-Type': 'application/json'
+  }
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`
+  }
 
   const res = await fetch(`${API_BASE}${path}`, {
     method,
@@ -15,10 +17,11 @@ async function request(path, { method = 'GET', body, token } = {}) {
   })
 
   let data = null
+
   try {
     data = await res.json()
   } catch {
-    // respuesta sin cuerpo JSON
+    // La respuesta no contiene JSON
   }
 
   if (!res.ok) {
@@ -31,17 +34,39 @@ async function request(path, { method = 'GET', body, token } = {}) {
 
 export const authApi = {
   login: (email, password) =>
-    request('/Auth/login', { method: 'POST', body: { email, password } }),
+    request('/Auth/login', {
+      method: 'POST',
+      body: { email, password }
+    }),
+
   registrar: (payload) =>
-    request('/Auth/Registrar', { method: 'POST', body: payload }),
+    request('/Auth/Registrar', {
+      method: 'POST',
+      body: payload
+    }),
 }
 
 export const productoApi = {
-  listar: (token) => request('/Producto/Lista', { token }),
+  listar: (token) =>
+    request('/Producto/Lista', { token }),
+
   crear: (payload, token) =>
-    request('/Producto/Guardar', { method: 'POST', body: payload, token }),
+    request('/Producto/Guardar', {
+      method: 'POST',
+      body: payload,
+      token
+    }),
+
   editar: (id, payload, token) =>
-    request(`/Producto/Editar/${id}`, { method: 'PUT', body: payload, token }),
+    request(`/Producto/Editar/${id}`, {
+      method: 'PUT',
+      body: payload,
+      token
+    }),
+
   eliminar: (id, token) =>
-    request(`/Producto/Eliminar/${id}`, { method: 'DELETE', token }),
+    request(`/Producto/Eliminar/${id}`, {
+      method: 'DELETE',
+      token
+    }),
 }
